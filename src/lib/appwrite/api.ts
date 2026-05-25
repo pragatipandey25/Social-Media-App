@@ -1,7 +1,9 @@
 import { ID, Query } from "appwrite";
 
-import { appwriteConfig, account, databases, storage, avatars } from "./config";
+import { appwriteConfig, account, databases, storage, avatars, hasRequiredAppwriteConfig } from "./config";
 import { IUpdatePost, INewPost, INewUser, IUpdateUser } from "@/types";
+
+const IS_MOCK = !hasRequiredAppwriteConfig;
 
 // ============================================================
 // AUTH
@@ -55,6 +57,7 @@ export async function saveUserToDB(user: {
     return newUser;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
@@ -66,17 +69,20 @@ export async function signInAccount(user: { email: string; password: string }) {
     return session;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
 // ============================== GET ACCOUNT
 export async function getAccount() {
   try {
+    if (IS_MOCK) return null;
     const currentAccount = await account.get();
 
     return currentAccount;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
@@ -110,6 +116,7 @@ export async function signOutAccount() {
     return session;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
@@ -158,6 +165,7 @@ export async function createPost(post: INewPost) {
     return newPost;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
@@ -173,6 +181,7 @@ export async function uploadFile(file: File) {
     return uploadedFile;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 
@@ -210,6 +219,7 @@ export async function deleteFile(fileId: string) {
 // ============================== GET POSTS
 export async function searchPosts(searchTerm: string) {
   try {
+    if (IS_MOCK) return { documents: [] };
     const posts = await databases.listDocuments(
       appwriteConfig.databaseId,
       appwriteConfig.postCollectionId,
@@ -232,6 +242,7 @@ export async function getInfinitePosts({ pageParam }: { pageParam: number }) {
   }
 
   try {
+    if (IS_MOCK) return { documents: [], total: 0 };
     const posts = await databases.listDocuments(
       appwriteConfig.databaseId,
       appwriteConfig.postCollectionId,
@@ -251,6 +262,7 @@ export async function getPostById(postId?: string) {
   if (!postId) throw Error;
 
   try {
+    if (IS_MOCK) return null;
     const post = await databases.getDocument(
       appwriteConfig.databaseId,
       appwriteConfig.postCollectionId,
@@ -412,6 +424,7 @@ export async function getUserPosts(userId?: string) {
   if (!userId) return;
 
   try {
+    if (IS_MOCK) return { documents: [] };
     const post = await databases.listDocuments(
       appwriteConfig.databaseId,
       appwriteConfig.postCollectionId,
@@ -429,6 +442,7 @@ export async function getUserPosts(userId?: string) {
 // ============================== GET POPULAR POSTS (BY HIGHEST LIKE COUNT)
 export async function getRecentPosts() {
   try {
+    if (IS_MOCK) return { documents: [] };
     const posts = await databases.listDocuments(
       appwriteConfig.databaseId,
       appwriteConfig.postCollectionId,
