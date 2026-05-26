@@ -38,24 +38,28 @@ const SigninForm = () => {
       });
       return;
     }
+    try {
+      const session = await signInAccount(user);
 
-    const session = await signInAccount(user);
+      if (!session) {
+        toast({ title: "Login failed. Please try again." });
+        return;
+      }
 
-    if (!session) {
-      toast({ title: "Login failed. Please try again." });
-      
-      return;
-    }
+      const isLoggedIn = await checkAuthUser();
 
-    const isLoggedIn = await checkAuthUser();
+      if (isLoggedIn) {
+        form.reset();
 
-    if (isLoggedIn) {
-      form.reset();
-
-      navigate("/");
-    } else {
-      toast({ title: "Login failed. Please try again.", });
-      
+        navigate("/");
+      } else {
+        toast({ title: "Login failed. Please try again." });
+        return;
+      }
+    } catch (error) {
+      // show friendly message on error
+      toast({ title: "Login failed. Please check your credentials and try again." });
+      console.error("Sign in error:", error);
       return;
     }
   };
