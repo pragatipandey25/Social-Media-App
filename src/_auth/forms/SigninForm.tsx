@@ -12,7 +12,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { SigninValidation } from "@/lib/validation";
 import { useSignInAccount } from "@/lib/react-query/queries";
 import { useUserContext } from "@/context/AuthContext";
-import { hasRequiredAppwriteConfig } from "@/lib/appwrite/config";
 
 const SigninForm = () => {
   const { toast } = useToast();
@@ -31,35 +30,23 @@ const SigninForm = () => {
   });
 
   const handleSignin = async (user: z.infer<typeof SigninValidation>) => {
-    if (!hasRequiredAppwriteConfig) {
-      toast({
-        title: "Appwrite is not configured",
-        description: "Add VITE_APPWRITE_URL and VITE_APPWRITE_PROJECT_ID in .env and restart dev server.",
-      });
+    const session = await signInAccount(user);
+
+    if (!session) {
+      toast({ title: "Login failed. Please try again." });
+      
       return;
     }
-    try {
-      const session = await signInAccount(user);
 
-      if (!session) {
-        toast({ title: "Login failed. Please try again." });
-        return;
-      }
+    const isLoggedIn = await checkAuthUser();
 
-      const isLoggedIn = await checkAuthUser();
+    if (isLoggedIn) {
+      form.reset();
 
-      if (isLoggedIn) {
-        form.reset();
-
-        navigate("/");
-      } else {
-        toast({ title: "Login failed. Please try again." });
-        return;
-      }
-    } catch (error) {
-      // show friendly message on error
-      toast({ title: "Login failed. Please check your credentials and try again." });
-      console.error("Sign in error:", error);
+      navigate("/");
+    } else {
+      toast({ title: "Login failed. Please try again.", });
+      
       return;
     }
   };

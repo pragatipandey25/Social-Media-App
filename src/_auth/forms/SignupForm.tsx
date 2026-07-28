@@ -12,7 +12,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { useCreateUserAccount, useSignInAccount } from "@/lib/react-query/queries";
 import { SignupValidation } from "@/lib/validation";
 import { useUserContext } from "@/context/AuthContext";
-import { hasRequiredAppwriteConfig } from "@/lib/appwrite/config";
 
 const SignupForm = () => {
   const { toast } = useToast();
@@ -35,14 +34,6 @@ const SignupForm = () => {
 
   // Handler
   const handleSignup = async (user: z.infer<typeof SignupValidation>) => {
-    if (!hasRequiredAppwriteConfig) {
-      toast({
-        title: "Appwrite is not configured",
-        description: "Add VITE_APPWRITE_URL and VITE_APPWRITE_PROJECT_ID in .env and restart dev server.",
-      });
-      return;
-    }
-
     try {
       const newUser = await createUserAccount(user);
 
