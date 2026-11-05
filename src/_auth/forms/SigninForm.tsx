@@ -3,7 +3,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
 
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Loader from "@/components/shared/Loader";
@@ -24,44 +31,75 @@ const SigninForm = () => {
   const form = useForm<z.infer<typeof SigninValidation>>({
     resolver: zodResolver(SigninValidation),
     defaultValues: {
-      email: "",
-      password: "",
+      email: "demo@snapgram.com",
+      password: "demo123456",
     },
   });
 
   const handleSignin = async (user: z.infer<typeof SigninValidation>) => {
-    const session = await signInAccount(user);
+    try {
+      const session = await signInAccount(user);
 
-    if (!session) {
-      toast({ title: "Login failed. Please try again." });
-      
-      return;
+      if (!session) {
+        toast({ title: "Login failed. Please check your credentials." });
+        return;
+      }
+
+      const isLoggedIn = await checkAuthUser();
+
+      if (isLoggedIn) {
+        form.reset();
+        navigate("/");
+      } else {
+        toast({ title: "Login failed. Please try again." });
+        return;
+      }
+    } catch (error: any) {
+      toast({
+        title: error?.message || "Login failed. Please check your credentials and try again.",
+      });
+      console.error("Sign in error:", error);
     }
+  };
 
-    const isLoggedIn = await checkAuthUser();
+  const handleDemoSignin = async () => {
+    try {
+      const session = await signInAccount({
+        email: "demo@snapgram.com",
+        password: "demo123456",
+      });
 
-    if (isLoggedIn) {
-      form.reset();
+      if (!session) {
+        toast({ title: "Demo login failed. Please try again." });
+        return;
+      }
 
-      navigate("/");
-    } else {
-      toast({ title: "Login failed. Please try again.", });
-      
-      return;
+      const isLoggedIn = await checkAuthUser();
+
+      if (isLoggedIn) {
+        navigate("/");
+      } else {
+        toast({ title: "Demo login failed. Please try again." });
+      }
+    } catch (error: any) {
+      toast({
+        title: error?.message || "Demo login failed.",
+      });
     }
   };
 
   return (
     <Form {...form}>
-      <div className="sm:w-420 flex-center flex-col">
+      <div className="sm:w-420 flex-center flex-col px-4">
         <img src="/assets/images/logo.svg" alt="logo" />
 
-        <h2 className="h3-bold md:h2-bold pt-5 sm:pt-12">
+        <h2 className="h3-bold md:h2-bold pt-5 sm:pt-10">
           Log in to your account
         </h2>
-        <p className="text-light-3 small-medium md:base-regular mt-2">
-          Welcome back! Please enter your details.
+        <p className="text-light-3 small-medium md:base-regular mt-2 text-center">
+          Welcome back! Please enter your details or use instant demo sign-in.
         </p>
+
         <form
           onSubmit={form.handleSubmit(handleSignin)}
           className="flex flex-col gap-5 w-full mt-4">
@@ -72,7 +110,7 @@ const SigninForm = () => {
               <FormItem>
                 <FormLabel className="shad-form_label">Email</FormLabel>
                 <FormControl>
-                  <Input type="text" className="shad-input" {...field} />
+                  <Input type="email" className="shad-input" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -101,6 +139,14 @@ const SigninForm = () => {
             ) : (
               "Log in"
             )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleDemoSignin}
+            className="shad-button_dark_4 border border-primary-500/30 hover:border-primary-500 transition">
+            ✨ Instant 1-Click Demo Login
           </Button>
 
           <p className="text-small-regular text-light-2 text-center mt-2">

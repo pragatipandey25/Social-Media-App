@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate, useParams } from "react-router-dom";
@@ -24,6 +25,11 @@ const UpdateProfile = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { user, setUser } = useUserContext();
+
+  const { data: currentUser } = useGetUserById(id || "");
+  const { mutateAsync: updateUser, isLoading: isLoadingUpdate } =
+    useUpdateUser();
+
   const form = useForm<z.infer<typeof ProfileValidation>>({
     resolver: zodResolver(ProfileValidation),
     defaultValues: {
@@ -35,10 +41,17 @@ const UpdateProfile = () => {
     },
   });
 
-  // Queries
-  const { data: currentUser } = useGetUserById(id || "");
-  const { mutateAsync: updateUser, isLoading: isLoadingUpdate } =
-    useUpdateUser();
+  useEffect(() => {
+    if (currentUser) {
+      form.reset({
+        file: [],
+        name: currentUser.name || user.name,
+        username: currentUser.username || user.username,
+        email: currentUser.email || user.email,
+        bio: currentUser.bio || "",
+      });
+    }
+  }, [currentUser]);
 
   if (!currentUser)
     return (
@@ -62,6 +75,7 @@ const UpdateProfile = () => {
       toast({
         title: `Update user failed. Please try again.`,
       });
+      return;
     }
 
     setUser({

@@ -1,5 +1,3 @@
-import { Models } from "appwrite";
-
 import { GridPostList, Loader } from "@/components/shared";
 import { useGetCurrentUser } from "@/lib/react-query/queries";
 
@@ -7,13 +5,17 @@ const Saved = () => {
   const { data: currentUser } = useGetCurrentUser();
 
   const savePosts = currentUser?.save
-    .map((savePost: Models.Document) => ({
-      ...savePost.post,
-      creator: {
-        imageUrl: currentUser.imageUrl,
-      },
-    }))
-    .reverse();
+    ? currentUser.save
+        .filter((saveRecord: any) => saveRecord?.post)
+        .map((savePost: any) => ({
+          ...savePost.post,
+          creator: savePost.post.creator || {
+            imageUrl: currentUser.imageUrl,
+            name: currentUser.name,
+          },
+        }))
+        .reverse()
+    : [];
 
   return (
     <div className="saved-container">
@@ -31,13 +33,13 @@ const Saved = () => {
       {!currentUser ? (
         <Loader />
       ) : (
-        <ul className="w-full flex justify-center max-w-5xl gap-9">
+        <div className="w-full flex justify-center max-w-5xl">
           {savePosts.length === 0 ? (
-            <p className="text-light-4">No available posts</p>
+            <p className="text-light-4 mt-10">No available posts</p>
           ) : (
             <GridPostList posts={savePosts} showStats={false} />
           )}
-        </ul>
+        </div>
       )}
     </div>
   );

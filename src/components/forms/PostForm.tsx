@@ -30,13 +30,20 @@ const PostForm = ({ post, action }: PostFormProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { user } = useUserContext();
+
+  const formattedTags = post
+    ? Array.isArray(post.tags)
+      ? post.tags.join(", ")
+      : post.tags || ""
+    : "";
+
   const form = useForm<z.infer<typeof PostValidation>>({
     resolver: zodResolver(PostValidation),
     defaultValues: {
       caption: post ? post?.caption : "",
       file: [],
       location: post ? post.location : "",
-      tags: post ? post.tags.join(",") : "",
+      tags: formattedTags,
     },
   });
 
@@ -61,6 +68,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
         toast({
           title: `${action} post failed. Please try again.`,
         });
+        return;
       }
       return navigate(`/posts/${post.$id}`);
     }
@@ -75,6 +83,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
       toast({
         title: `${action} post failed. Please try again.`,
       });
+      return;
     }
     navigate("/");
   };
@@ -83,7 +92,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(handleSubmit)}
-        className="flex flex-col gap-9 w-full  max-w-5xl">
+        className="flex flex-col gap-9 w-full max-w-5xl">
         <FormField
           control={form.control}
           name="caption"
@@ -92,6 +101,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
               <FormLabel className="shad-form_label">Caption</FormLabel>
               <FormControl>
                 <Textarea
+                  placeholder="Share what's on your mind..."
                   className="shad-textarea custom-scrollbar"
                   {...field}
                 />
@@ -125,7 +135,12 @@ const PostForm = ({ post, action }: PostFormProps) => {
             <FormItem>
               <FormLabel className="shad-form_label">Add Location</FormLabel>
               <FormControl>
-                <Input type="text" className="shad-input" {...field} />
+                <Input
+                  placeholder="e.g. San Francisco, California"
+                  type="text"
+                  className="shad-input"
+                  {...field}
+                />
               </FormControl>
               <FormMessage className="shad-form_message" />
             </FormItem>
@@ -142,7 +157,7 @@ const PostForm = ({ post, action }: PostFormProps) => {
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="Art, Expression, Learn"
+                  placeholder="art, nature, tech"
                   type="text"
                   className="shad-input"
                   {...field}

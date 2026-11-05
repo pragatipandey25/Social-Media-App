@@ -17,10 +17,19 @@ type PostStatsProps = {
 
 const PostStats = ({ post, userId }: PostStatsProps) => {
   const location = useLocation();
-  const likesList = post.likes.map((user: Models.Document) => user.$id);
+  const likesList = (post.likes || [])
+    .map((user: any) => (typeof user === "string" ? user : user?.$id))
+    .filter(Boolean);
 
   const [likes, setLikes] = useState<string[]>(likesList);
   const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    const updatedLikesList = (post.likes || [])
+      .map((user: any) => (typeof user === "string" ? user : user?.$id))
+      .filter(Boolean);
+    setLikes(updatedLikesList);
+  }, [post.likes]);
 
   const { mutate: likePost } = useLikePost();
   const { mutate: savePost } = useSavePost();
@@ -28,13 +37,14 @@ const PostStats = ({ post, userId }: PostStatsProps) => {
 
   const { data: currentUser } = useGetCurrentUser();
 
-  const savedPostRecord = currentUser?.save.find(
-    (record: Models.Document) => record.post.$id === post.$id
+  const savedPostRecord = currentUser?.save?.find(
+    (record: any) =>
+      (typeof record.post === "string" ? record.post : record.post?.$id) === post.$id
   );
 
   useEffect(() => {
     setIsSaved(!!savedPostRecord);
-  }, [currentUser]);
+  }, [currentUser, savedPostRecord]);
 
   const handleLikePost = (
     e: React.MouseEvent<HTMLImageElement, MouseEvent>

@@ -14,7 +14,7 @@ export type SearchResultProps = {
 const SearchResults = ({ isSearchFetching, searchedPosts }: SearchResultProps) => {
   if (isSearchFetching) {
     return <Loader />;
-  } else if (searchedPosts && searchedPosts.documents.length > 0) {
+  } else if (searchedPosts && searchedPosts.documents && searchedPosts.documents.length > 0) {
     return <GridPostList posts={searchedPosts.documents} />;
   } else {
     return (
@@ -45,8 +45,9 @@ const Explore = () => {
     );
 
   const shouldShowSearchResults = searchValue !== "";
-  const shouldShowPosts = !shouldShowSearchResults && 
-    posts.pages.every((item) => item.documents.length === 0);
+  const shouldShowPosts =
+    !shouldShowSearchResults &&
+    posts.pages.every((item) => !item?.documents || item.documents.length === 0);
 
   return (
     <div className="explore-container">
@@ -61,7 +62,7 @@ const Explore = () => {
           />
           <Input
             type="text"
-            placeholder="Search"
+            placeholder="Search by caption, tags, or location"
             className="explore-search"
             value={searchValue}
             onChange={(e) => {
@@ -93,10 +94,10 @@ const Explore = () => {
             searchedPosts={searchedPosts}
           />
         ) : shouldShowPosts ? (
-          <p className="text-light-4 mt-10 text-center w-full">End of posts</p>
+          <p className="text-light-4 mt-10 text-center w-full">No posts available</p>
         ) : (
           posts.pages.map((item, index) => (
-            <GridPostList key={`page-${index}`} posts={item.documents} />
+            <GridPostList key={`page-${index}`} posts={item?.documents || []} />
           ))
         )}
       </div>
